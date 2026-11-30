@@ -53,7 +53,14 @@ export function useConversation(api) {
 
   async function send(text, retry = false) {
     const clean = text.trim();
-    if (!clean || locked.current || proposal || !pendingReady) return false;
+    if (!clean || locked.current || !pendingReady) return false;
+    if (proposal) {
+      append("user", clean);
+      if (/^(yes|yes please|confirm|confirm it|go ahead|please do)[.!]?$/i.test(clean)) await resolve("confirm");
+      else if (/^(no|cancel|cancel it|no thanks)[.!]?$/i.test(clean)) await resolve("cancel");
+      else append("assistant", "Please say confirm or cancel for the pending request, or use the confirmation buttons.");
+      return true;
+    }
     locked.current = true;
     setBusy("thinking");
     setError("");
@@ -61,12 +68,13 @@ export function useConversation(api) {
     setSuggestion(null);
     if (!retry) append("user", clean);
     try {
-      const reply = await api.converse(clean, conversationId.current, unclearTurns.current);
+      const reply = await api.converse(clean, conversationId.current, unclearTurns.current, messages.filter(item => item.id !== "welcome").slice(-60).map(item => ({ role: item.role, content: item.text })));
       if (!mounted.current) return false;
       unclearTurns.current = reply.unclearTurns ?? 0;
       setSuggestion(reply.intent || (reply.offerHumanHelp ? { kind: "human_help", reason: "repeated_failures" } : null));
       append("assistant", reply.text, reply.notice);
       setProposal(reply.proposal);
+      if (reply.recordsChanged) setCareRevision(value => value + 1);
       conversationId.current = reply.conversation_id ?? conversationId.current;
     } catch (error) {
       setError(errorMessage(error));

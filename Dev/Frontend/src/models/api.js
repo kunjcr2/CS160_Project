@@ -60,7 +60,7 @@ export function normalizeReply(payload) {
         "The proposal is incomplete. Please ask the assistant to try again.",
       );
   }
-  return { text, proposal, notice, intent,
+  return { text, proposal, notice, intent, recordsChanged: payload.records_changed === true,
     offerHumanHelp: payload.offer_human_help === true,
     unclearTurns: Number.isInteger(payload.unclear_turns) ? Math.max(0, Math.min(3, payload.unclear_turns)) : 0,
     conversation_id: payload.conversation_id };
@@ -276,12 +276,12 @@ export function createApi({
         sessionVersion++;
       });
     },
-    async converse(text, _conversationId, unclearTurns = 0) {
+    async converse(text, _conversationId, unclearTurns = 0, history = []) {
       return normalizeReply(
-        await request("/api/v1/ai/process", {
+        await request("/api/v1/ai/chat", {
           method: "POST",
-          body: { text, language: "en", unclear_turns: unclearTurns },
-          timeoutMs: 60000,
+          body: { text, history },
+          timeoutMs: 180000,
         }),
       );
     },

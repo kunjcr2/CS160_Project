@@ -86,12 +86,12 @@ test("refill list maps nested medication and status message without treating unk
   assert.throws(() => normalizeRefills([{ ...refill, medication: null }]));
 });
 
-test("conversation carries unclear-turn state back to PR31 and preserves a Help suggestion", async () => {
+test("conversation sends history to authenticated chat and preserves a Help suggestion", async () => {
   let body;
   const api = createApi({ fetchImpl: async (_url, options) => {
     body = JSON.parse(options.body); return json({ reply: "Would you like help?", unclear_turns: 3, offer_human_help: true, proposal: null });
   } });
   const reply = await api.converse("Try again", null, 2);
-  assert.deepEqual(body, { text: "Try again", language: "en", unclear_turns: 2 });
+  assert.deepEqual(body, { text: "Try again", history: [] });
   assert.equal(reply.offerHumanHelp, true); assert.equal(reply.unclearTurns, 3); assert.equal(reply.proposal, null);
 });

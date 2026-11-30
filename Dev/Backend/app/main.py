@@ -29,6 +29,7 @@ from app.controllers import (
     refills,
     users,
 )
+from app.controllers.conversation.chat import router as chat_router
 from app.controllers.conversation.endpoints import router as conversation_router
 from app.controllers.speech import router as speech_router
 from app.model import subscribers
@@ -98,6 +99,7 @@ def create_app() -> FastAPI:
     app.include_router(actions.router, prefix="/api/v1")
     app.include_router(appointments.router, prefix="/api/v1")
     app.include_router(notifications.router, prefix="/api/v1")
+    app.include_router(chat_router, prefix="/api/v1")
     app.include_router(conversation_router, prefix="/api/v1")
     app.include_router(speech_router, prefix="/api/v1")
 
