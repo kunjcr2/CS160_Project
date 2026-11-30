@@ -18,6 +18,7 @@ import {
   Volume2,
   LogOut,
   HeartPulse,
+  LifeBuoy,
 } from "lucide-react";
 import { createApi, errorMessage } from "./models/api.js";
 import { createDemoApi } from "./models/demo.js";
@@ -205,7 +206,7 @@ function Companion({ api, user, onSignOut }) {
           <span className="brand-mark"><HeartPulse size={25} aria-hidden="true" /></span>
           <div>
             <h1>Care Companion</h1>
-            <p>Appointments &amp; reminders</p>
+            <p>Your everyday care, made simpler</p>
           </div>
         </div>
         <div className="header-actions">
@@ -247,12 +248,29 @@ function Companion({ api, user, onSignOut }) {
       )}
       <div className="welcome-band">
         <div>
-          <p className="welcome-kicker">YOUR CARE COMPANION</p>
+          <p className="welcome-kicker">A LITTLE SUPPORT FOR YOUR DAY</p>
           <h2>{user?.preferred_name ? `Hello, ${user.preferred_name}.` : "How can we help today?"}</h2>
-          <p>Ask a question, check your reminders, or manage your care.</p>
+          <p>Talk with your companion, or choose a care task below.</p>
         </div>
-        <a className="welcome-link" href="#care-tasks">Explore care tasks <span aria-hidden="true">↓</span></a>
+        <a className="welcome-link" href="#message-input"><MessageCircle size={20} aria-hidden="true" /> Start a conversation</a>
       </div>
+      <nav className="care-shortcuts" aria-label="Quick care tasks">
+        {[
+          ["appointments", "Appointments", "Find or manage a visit", CalendarDays],
+          ["medications", "Medications", "Your schedule and doses", Pill],
+          ["refills", "Prescription refills", "Request your next refill", RefreshCw],
+          ["help", "Get support", "Ask a person for help", LifeBuoy],
+        ].map(([tab, label, description, Icon]) => (
+          <button key={tab} type="button" className="care-shortcut" onClick={() => {
+            setCareTab(tab);
+            carePanel.current?.focus({ preventScroll: true });
+            carePanel.current?.scrollIntoView({ block: "start", behavior: "instant" });
+          }}>
+            <span className="shortcut-icon"><Icon size={23} aria-hidden="true" /></span>
+            <span><strong>{label}</strong><span className="shortcut-description">{description}</span></span>
+          </button>
+        ))}
+      </nav>
       <main className="workspace">
         <section
           className="conversation-panel"
@@ -260,14 +278,14 @@ function Companion({ api, user, onSignOut }) {
         >
           <div className="section-heading">
             <div>
-              <p className="eyebrow">YOUR COMPANION</p>
+              <p className="eyebrow">HERE TO HELP</p>
               <h2 id="conversation-title">
                 <MessageCircle size={25} aria-hidden="true" />
                 Let's talk
               </h2>
             </div>
             <span className="quiet-label">
-              {api.mode === "demo" ? "Sample conversation" : "Conversation"}
+              {api.mode === "demo" ? "Sample conversation" : "Type or use your voice"}
             </span>
           </div>
           <div
@@ -475,7 +493,7 @@ function Companion({ api, user, onSignOut }) {
               </button>
             ) : (
               <button
-                className="icon-button"
+                className="primary record-button"
                 aria-label="Record message"
                 title={
                   api.mode === "demo"
@@ -491,6 +509,7 @@ function Companion({ api, user, onSignOut }) {
                 }}
               >
                 <Mic size={22} aria-hidden="true" />
+                <span>Talk to Companion</span>
               </button>
             )}
             {voiceBusy && (
@@ -620,7 +639,7 @@ function Companion({ api, user, onSignOut }) {
             <p className="delivery-status" role="status">
               {notifications.error
                 ? "Reminder updates unavailable."
-                : "Checking for reminders every 20 seconds."}
+                : "Reminders update automatically."}
             </p>
           )}
           <p className="timezone-note">
