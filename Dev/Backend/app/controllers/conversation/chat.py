@@ -1,5 +1,6 @@
 """Authenticated conversational access to the same services as manual controls."""
 import json
+import logging
 import uuid
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
@@ -14,6 +15,8 @@ from app.config import settings
 from app.controllers.dependencies import CurrentUser, Db, Healthcare, Messaging, Pharmacy
 from app.controllers import appointments, medications, actions, messages, refills, notifications
 from app.views.schemas.actions import ProposeActionIn
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/ai", tags=["conversation"])
 
@@ -55,6 +58,12 @@ request_refill: older_adult_id, medication_id; send_care_message: older_adult_id
 request_help: older_adult_id, summary, reason (user_request).
 Use only this user's ID. Read relevant records before proposing. Ask for missing details or ambiguous choices.
 A proposal requires user confirmation and is not completion. Never claim it executed.
+For medication questions, read medications and doses and explain only saved instructions, schedules, refill counts, and recorded status. Never invent why this patient takes a drug or add clinical advice.
+For prescription refills, read medications to show exact names, dosages and remaining refill counts; read refills to explain existing request statuses. A submitted request is not approval or readiness. If no refills remain, offer to prepare a message to the doctor, not a refill request. Never invent pharmacy details, pickup dates, or insurance coverage.
+You may explain these general Medicare facts, reviewed 2026-11-30:
+Part A helps cover inpatient hospital care. Part B helps cover doctor visits, outpatient care, and preventive services, and limited outpatient drugs under certain conditions. Part C (Medicare Advantage) bundles A, B, and usually D through private plans. Part D helps pay for prescriptions. A plan's formulary is its covered-drug list; coverage can have prior authorization, quantity limits, and other requirements.
+Sources: https://www.medicare.gov/basics/get-started-with-medicare/medicare-basics/parts-of-medicare and https://www.medicare.gov/health-drug-plans/part-d/what-drug-plans-cover
+Include the relevant official Markdown link in Medicare answers. The user's insurance is NOT connected: never assert eligibility, enrollment, coverage, costs, or plan recommendations. For specific medication coverage suggest checking exact drug name, strength, pharmacy, formulary, and restrictions with the plan. A refill count is not coverage. For current rates, enrollment deadlines or facts beyond this reference direct to Medicare.gov or the plan instead of guessing. Do not request Medicare ID numbers.
 Medication schedules are existing prescribed schedules; do not prescribe or change dosages. Do not give medical advice.
 To record an explicitly reported dose or acknowledge a reminder, first read doses or notifications, then use answer_reminder with reminder_id and answer (taken, missed, acknowledged). Ask which dose if ambiguous. Never record a dose merely because it is due.
 """
@@ -110,5 +119,18 @@ To record an explicitly reported dose or acknowledge a reminder, first read dose
                     result = {"error": error.detail}
                 inputs.append({"type": "function_call_output", "call_id": call.call_id, "output": json.dumps(result)})
     except OpenAIError as error:
-        raise HTTPException(503, "The AI service is unavailable. Please retry or use My care.") from error
+        status = getattr(error, "status_code", None)
+        # Do not log exception bodies: authentication errors can contain key fragments.
+        logger.error("Chat provider failure: type=%s status=%s code=%s request_id=%s",
+                     type(error).__name__, status, getattr(error, "code", None),
+                     getattr(error, "request_id", None))
+        if status == 401:
+            detail = "The running server's AI key was rejected. Restart the backend with scripts/start_windows_demo.ps1 to load the key from .env."
+        elif status == 429:
+            detail = "The AI provider reports a rate or quota limit. Check the API project's billing and limits, then retry."
+        elif status in (400, 403, 404):
+            detail = "The AI provider rejected the model request. Check the backend log for the provider status and error code."
+        else:
+            detail = "The AI service could not be reached or timed out. Please retry shortly."
+        raise HTTPException(503, detail) from error
     return {"reply": "Please narrow your request to one care task so I can help."}

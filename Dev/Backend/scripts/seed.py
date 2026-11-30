@@ -44,36 +44,8 @@ MARGARET_NAME = "Margaret Lee"
 # Margaret's medicines (plan §6.12: four medications, two of them twice daily).
 # Times are her LOCAL time. Atorvastatin has 0 refills on purpose, to demo PB-04's
 # "no refills remaining" case later.
-MARGARET_MEDICATIONS = [
-    {
-        "name": "Lisinopril",
-        "dosage": "10 mg",
-        "instructions": "For blood pressure",
-        "refills_remaining": 2,
-        "times": ["08:00"],
-    },
-    {
-        "name": "Metformin",
-        "dosage": "500 mg",
-        "instructions": "Take with food",
-        "refills_remaining": 3,
-        "times": ["08:00", "20:00"],
-    },
-    {
-        "name": "Carvedilol",
-        "dosage": "6.25 mg",
-        "instructions": "Take with food",
-        "refills_remaining": 1,
-        "times": ["08:00", "20:00"],
-    },
-    {
-        "name": "Atorvastatin",
-        "dosage": "20 mg",
-        "instructions": "Take in the evening",
-        "refills_remaining": 0,
-        "times": ["20:00"],
-    },
-]
+from app.model.services.demo_medications import DEMO_MEDICATIONS as MARGARET_MEDICATIONS
+
 
 # Margaret's demo care-team messages (PB-07, send only). Matched to her story: a
 # primary-care question and a cardiology update, both already "sent" for the demo.

@@ -9,7 +9,10 @@ export default function ConfirmationCard({ proposal, busy, onResolve }) {
   const isHelp = ["request_help", "demo_request_help"].includes(actionType);
   const isRefill = ["request_refill", "demo_request_refill"].includes(actionType);
   const Icon = isMessage ? MessageCircle : isHelp ? LifeBuoy : isRefill ? Pill : CalendarDays;
-  useEffect(() => { card.current?.focus(); }, [proposal.id]);
+  useEffect(() => {
+    card.current?.focus({ preventScroll: true });
+    card.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [proposal.id]);
   const [now, setNow] = useState(Date.now());
   const expires = proposal.expires_at ? Date.parse(proposal.expires_at) : null;
   const expired =
@@ -52,7 +55,7 @@ export default function ConfirmationCard({ proposal, busy, onResolve }) {
           onClick={() => onResolve("confirm")}
         >
           <Check size={22} aria-hidden="true" />
-          {busy === "confirm" ? "Confirming..." : "Confirm"}
+          {busy === "confirm" ? "Confirming..." : actionType === "cancel_appointment" ? "Confirm cancellation" : "Confirm"}
         </button>
         <button
           className="secondary"
@@ -60,7 +63,7 @@ export default function ConfirmationCard({ proposal, busy, onResolve }) {
           onClick={() => onResolve("cancel")}
         >
           <X size={22} aria-hidden="true" />
-          {busy === "cancel" ? "Cancelling..." : "Cancel"}
+          {busy === "cancel" ? "Cancelling..." : actionType === "cancel_appointment" ? "Keep appointment" : "Cancel"}
         </button>
       </div>
     </section>

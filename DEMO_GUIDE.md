@@ -181,3 +181,15 @@ Suggested narration: “If Maggie prefers buttons, the same care services are av
 - [ ] No API keys or private configuration visible on screen.
 
 After presenting, stop the frontend and backend with Ctrl+C in their terminals. Saved demo records remain for the next run.
+
+## Sample prescriptions for every demo account
+
+The local backend `.env` enables `DEMO_MEDICATIONS_ON_SIGNUP=true`. Newly created older-adult profiles receive four fictional prescriptions automatically: Lisinopril, Metformin, Carvedilol, and Atorvastatin. The first three have available refills; Atorvastatin starts with zero for the contact-doctor example. Existing records and refill counts are not overwritten.
+
+To populate existing local demo profiles again, run from `Dev/Backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.seed_demo_medications --all
+```
+
+Then use **Refresh medications** in Prescription refills, or reopen the panel. Restart the backend after changing the demo setting. Leave this setting false for any deployment using real patient information; `.env.example` defaults to false.

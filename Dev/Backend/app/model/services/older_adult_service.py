@@ -2,6 +2,8 @@
 
 from sqlalchemy.orm import Session as DbSession
 
+from app.config import settings
+from app.model.services.demo_medications import add_demo_medications
 from app.model.entities import ConsentGrant, User
 
 
@@ -38,5 +40,7 @@ def create_older_adult(
         scopes=sorted(set(scopes) | {"profile:manage"}),  # "|" joins two sets
     )
     db.add(grant)
-    db.commit()  # saves both rows together, or neither
+    if settings.demo_medications_on_signup:
+        add_demo_medications(db, older_adult)
+    db.commit()  # saves the profile, grant, and optional demo prescriptions together
     return older_adult, grant

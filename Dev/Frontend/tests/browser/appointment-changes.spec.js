@@ -36,11 +36,13 @@ test("cancel proposal leaves booking intact until confirm and refreshes reminder
   await page.getByRole("button", { name: "Find appointments", exact: true }).click();
   await page.getByRole("button", { name: "Cancel appointment", exact: true }).click();
   await expect(page.getByText("REVIEW CANCELLATION", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel appointment", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirm cancellation", exact: true })).toBeInViewport();
   expect(state.visits.length).toBe(1); expect(state.confirms).toBe(0);
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Keep appointment", exact: true }).click();
   await expect(page.getByText("The original appointment was kept.")).toBeVisible();
   await page.getByRole("button", { name: "Cancel appointment", exact: true }).click();
-  await page.getByRole("button", { name: "Confirm", exact: true }).evaluate((b) => { b.click(); b.click(); });
+  await page.getByRole("button", { name: "Confirm cancellation", exact: true }).evaluate((b) => { b.click(); b.click(); });
   await expect(page.getByText("No upcoming appointments.")).toBeVisible();
   expect(state.confirms).toBe(1);
   expect(state.proposals[0]).toEqual({ action_type: "cancel_appointment", payload: { appointment_id: "visit1" } });
@@ -75,7 +77,7 @@ test("reschedule conflict and provider failure do not remove the original appoin
   await page.getByRole("button", { name: "Find times", exact: true }).click();
   await page.getByRole("button", { name: "Review this time", exact: true }).click();
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(page.getByText("The selected time was taken. Choose another time.")).toBeVisible();
+  await expect(page.getByText("The selected time was taken. Choose another time.").first()).toBeVisible();
   await expect(page.getByText("Clinic · booked", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reschedule appointment", exact: true })).toBeEnabled();
   expect(state.visits[0].id).toBe("visit1");

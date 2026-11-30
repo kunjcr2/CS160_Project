@@ -3,7 +3,7 @@ import { errorMessage } from "../../models/api.js";
 import { localDate, addDays } from "../../models/dates.js";
 import { formatWhen } from "../../models/reminders.js";
 
-export default function Appointments({ api, timeZone, disabled, onPropose, onCancel, onReschedule, revision }) {
+export default function Appointments({ api, timeZone, disabled, onPropose, onCancel, onReschedule, revision, proposalError, pendingAction }) {
   const [providers, setProviders] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [providerId, setProviderId] = useState("");
@@ -93,6 +93,8 @@ export default function Appointments({ api, timeZone, disabled, onPropose, onCan
         <p>Moving your appointment with {rescheduling.provider.name} from {formatWhen(rescheduling.starts_at, timeZone)}. Choose a new time with the same doctor.</p>
         <button className="secondary" disabled={disabled} onClick={() => { clearSlots(); setRescheduling(null); }}>Exit rescheduling</button>
       </div>}
+      {pendingAction && <p role="status">A request is waiting for your confirmation in the conversation. Review it before changing another appointment.</p>}
+      {proposalError && <p className="error" role="alert">{proposalError}</p>}
       {loading && <p role="status">Loading appointments...</p>}
       {error && (
         <p className="error" role="alert">

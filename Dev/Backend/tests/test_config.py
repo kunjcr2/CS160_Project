@@ -46,3 +46,17 @@ def test_mock_provider_failure_rate_must_be_between_0_and_1():
         Settings(
             database_url=_SOME_DATABASE_URL, jwt_secret="a" * 32, mock_provider_failure_rate=1.5
         )
+
+
+def test_local_api_key_overrides_stale_shell_key(tmp_path, monkeypatch):
+    dotenv = tmp_path / '.env'
+    dotenv.write_text('OPENAI_API_KEY=local-demo-key\n')
+    monkeypatch.setenv('OPENAI_API_KEY', 'stale-shell-key')
+    settings = Settings(_env_file=dotenv, database_url=_SOME_DATABASE_URL, jwt_secret='a' * 32)
+    assert settings.openai_api_key == 'local-demo-key'
+
+
+def test_environment_api_key_works_without_dotenv(monkeypatch):
+    monkeypatch.setenv('OPENAI_API_KEY', 'deployment-key')
+    settings = Settings(_env_file=None, database_url=_SOME_DATABASE_URL, jwt_secret='a' * 32)
+    assert settings.openai_api_key == 'deployment-key'
