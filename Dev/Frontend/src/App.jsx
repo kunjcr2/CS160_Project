@@ -113,12 +113,12 @@ function Companion({ api, user, onSignOut }) {
   const end = useRef(null);
   const input = useRef(null);
   const initialScroll = useRef(true);
-  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const [accountError, setAccountError] = useState("");
   const speech = useSpeechPlayback(api);
   const voice = useVoice(api, (text) => {
-    setDraft((value) => (value.trim() ? `${value.trim()}\n${text}` : text));
+    conversation.send(text);
     input.current?.focus();
   });
   const lastReply = useRef("welcome");
@@ -130,7 +130,6 @@ function Companion({ api, user, onSignOut }) {
   ).length;
   const occupied = Boolean(
     conversation.busy ||
-      conversation.proposal ||
       !conversation.pendingReady ||
       voiceBusy ||
       signingOut,

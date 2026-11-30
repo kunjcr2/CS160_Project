@@ -145,3 +145,10 @@ alembic/              # migrations
 scripts/seed.py       # demo data (Margaret)
 tests/
 ```
+
+
+### Conversational demo
+
+Set `FAKE_AI=false` and a working `OPENAI_API_KEY` in the backend `.env`, then restart the backend. Live chat uses authenticated `/api/v1/ai/chat`, retains the last 60 turns in the browser, and reads real care records before preparing confirmations. The older adult can book/cancel/reschedule appointments, review medications and doses, record taken/missed doses, request refills, message doctors, and request human help. Manual controls remain available. Say ?confirm? or ?cancel? for pending actions.
+
+Microphone recording requires localhost or HTTPS and browser microphone permission. Stop recording to submit the transcript automatically. Replies play automatically; the playback toggle and individual Play controls remain available. Browser autoplay restrictions can require a manual Play click. Healthcare, messaging and pharmacy adapters may still be mock demo services; a saved app action is not a real external booking or delivery.
