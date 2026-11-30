@@ -29,6 +29,7 @@ class Settings(BaseSettings):
 
     # FAKE_AI covers both conversation and speech for offline development and CI.
     fake_ai: bool = True
+    demo_medications_on_signup: bool = False
     openai_api_key: str | None = None
     openai_model: str = "gpt-6-luna"
     openai_reasoning_effort: str = "none"

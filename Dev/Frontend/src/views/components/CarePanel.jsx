@@ -1,3 +1,4 @@
+import MedicareInfo from "./MedicareInfo.jsx";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Pill, MessageCircle, RefreshCw, LifeBuoy, Users } from "lucide-react";
 import { errorMessage } from "../../models/api.js";
@@ -90,6 +91,8 @@ export default function CarePanel({
             <Pill size={20} aria-hidden="true" /> My medications
           </button>
         )}
+        <button className="secondary" aria-expanded={tab === "medicare"}
+          onClick={() => setTab(tab === "medicare" ? "" : "medicare")}>Medicare information</button>
         {canMessage && <button className="secondary" aria-expanded={tab === "messages"}
           onClick={() => setTab(tab === "messages" ? "" : "messages")}><MessageCircle size={20} aria-hidden="true" /> Message my doctor</button>}
         {canMessage && <>
@@ -101,6 +104,7 @@ export default function CarePanel({
         {api.mode === "demo" && <button className="secondary" aria-expanded={tab === "support"}
           onClick={() => setTab(tab === "support" ? "" : "support")}><Users size={20} aria-hidden="true" /> Preview support queue</button>}
       </div>
+      {tab === "medicare" && <MedicareInfo onAsk={conversation.send} disabled={disabled || api.mode !== "live"} />}
       {tab === "appointments" && (
         <Appointments
           api={api}
@@ -120,6 +124,9 @@ export default function CarePanel({
           userId={user?.id || "demo"}
           timeZone={timeZone}
           onReminderChange={onReminderChange}
+          onAsk={conversation.send}
+          disabled={disabled || api.mode !== "live"}
+          revision={conversation.careRevision}
         />
       )}
       {tab === "messages" && canMessage && <MessageDoctor api={api} olderAdultId={user?.id || "demo"}
@@ -135,7 +142,7 @@ export default function CarePanel({
         }} />}
       {tab === "refills" && canMessage && <RefillRequests api={api} userId={user?.id || "demo"}
         timeZone={timeZone} disabled={disabled} revision={conversation.careRevision}
-        proposalError={conversation.error} onPropose={(id) => conversation.proposeRefill(user?.id || "demo", id)}
+        proposalError={conversation.error} onAsk={conversation.send} onPropose={(id) => conversation.proposeRefill(user?.id || "demo", id)}
         onMessageDoctor={(medication) => {
           setMessageDraft((value) => value.body.trim() ? value : {
             ...value, body: medication ? `I have a question about refilling ${medication.name}, ${medication.dosage}. Could you help me with the next step?` : "",
@@ -147,7 +154,7 @@ export default function CarePanel({
   );
 }
 
-function Medications({ api, userId, timeZone, onReminderChange }) {
+function Medications({ api, userId, timeZone, onReminderChange, onAsk, disabled, revision }) {
   const [date, setDate] = useState(() => localDate(timeZone));
   const [medications, setMedications] = useState([]);
   const [doses, setDoses] = useState([]);
@@ -198,7 +205,7 @@ function Medications({ api, userId, timeZone, onReminderChange }) {
       unsubscribe();
       window.removeEventListener("focus", refresh);
     };
-  }, [api, userId, date, reload]);
+  }, [api, userId, date, reload, revision]);
   async function answer(dose, status) {
     if (locked.current || blocked) return;
     locked.current = true;
@@ -228,6 +235,16 @@ function Medications({ api, userId, timeZone, onReminderChange }) {
   return (
     <div className="care-content">
       <h3>Medications and doses</h3>
+      <p>Review the instructions saved in your care record, daily dose status, and remaining refills.</p>
+      <details><summary>Example questions to ask Companion</summary>
+        <p>You can type these questions, say them using the microphone, or select one below.</p>
+        <div className="button-row">{[
+          "Show my medication schedule and saved instructions.",
+          "Which of my medications have refills remaining?",
+          "Which doses have not been recorded today?",
+        ].map(question => <button className="secondary" key={question} disabled={disabled} onClick={() => onAsk(question)}>{question}</button>)}</div>
+        <p>Demo example: ask about Maggie's Lisinopril, Metformin, Carvedilol, or Atorvastatin. Answers use the current care record.</p>
+      </details>
       <p className="quiet-label">Your medication schedule uses {timeZone}.</p>
       <ul className="care-list">
         {medications.map((med) => (
@@ -235,7 +252,9 @@ function Medications({ api, userId, timeZone, onReminderChange }) {
             <strong>
               {med.name} · {med.dosage}
             </strong>
-            {med.instructions && <p>{med.instructions}</p>}
+            <p><strong>Saved instructions:</strong> {med.instructions || "No instructions recorded. Ask your care team."}</p>
+            <p><strong>Refills remaining:</strong> {med.refills_remaining ?? "Not recorded"}</p>
+            {med.refills_remaining === 0 && <p>No refills remain on this record. Contact your care team about next steps.</p>}
             <p>{med.stopped_at ? "Stopped" : "Scheduled"}</p>
             {med.schedules.map((schedule, index) => (
               <p key={index}>

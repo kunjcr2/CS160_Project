@@ -137,3 +137,25 @@ def test_seed_providers_leaves_unchanged_rows_alone(db):
     seed_providers(db)
     added, updated = seed_providers(db)
     assert (added, updated) == (0, 0)
+
+
+def test_new_demo_profile_gets_prescriptions_when_enabled(db, monkeypatch):
+    from app.config import settings
+    from app.model.services.older_adult_service import create_older_adult
+    from app.model.services.demo_medications import add_demo_medications
+    seeded = seed_all(db, now=NOW)
+    monkeypatch.setattr(settings, 'demo_medications_on_signup', True)
+    user, _ = create_older_adult(db, caregiver=seeded['caregiver'], display_name='New Demo',
+        preferred_name=None, timezone='America/Los_Angeles', scopes=[])
+    rows = list(db.scalars(select(Medication).where(Medication.user_id == user.id)))
+    assert len(rows) == 4
+    assert sum(m.refills_remaining > 0 for m in rows) == 3
+    assert add_demo_medications(db, user) == 0
+
+
+def test_new_profile_has_no_fictional_prescriptions_by_default(db):
+    from app.model.services.older_adult_service import create_older_adult
+    seeded = seed_all(db, now=NOW)
+    user, _ = create_older_adult(db, caregiver=seeded['caregiver'], display_name='Normal Profile',
+        preferred_name=None, timezone='UTC', scopes=[])
+    assert list(db.scalars(select(Medication).where(Medication.user_id == user.id))) == []
