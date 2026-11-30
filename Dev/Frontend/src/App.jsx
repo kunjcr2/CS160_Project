@@ -1,3 +1,4 @@
+import MarkdownReply from "./views/components/MarkdownReply.jsx";
 import { useEffect, useRef, useState } from "react";
 import {
   Send,
@@ -284,7 +285,7 @@ function Companion({ api, user, onSignOut }) {
                 <span className="speaker">
                   {message.role === "user" ? "You" : "Companion"}
                 </span>
-                <p>{message.text}</p>
+                {message.role === "assistant" ? <MarkdownReply>{message.text}</MarkdownReply> : <p>{message.text}</p>}
                 {message.notice && (
                   <p className="proposal-notice" role="status">
                     {message.notice}
@@ -634,7 +635,7 @@ function Companion({ api, user, onSignOut }) {
           careIntent={careIntent}
           user={user}
           timeZone={timeZone}
-          disabled={occupied}
+          disabled={occupied || Boolean(conversation.proposal)}
           conversation={conversation}
           onReminderChange={notifications.refresh}
         />

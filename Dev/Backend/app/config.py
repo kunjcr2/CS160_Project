@@ -11,6 +11,16 @@ _MIN_JWT_SECRET_BYTES = 32
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    @classmethod
+    def settings_customise_sources(cls, settings_cls, init_settings, env_settings,
+                                   dotenv_settings, file_secret_settings):
+        def local_api_key():
+            # The local demo's edited key must not be shadowed by a stale shell key.
+            # Without a .env key, deployments still use the environment normally.
+            value = dotenv_settings().get("openai_api_key")
+            return {"openai_api_key": value} if value else {}
+        return (init_settings, local_api_key, env_settings, dotenv_settings, file_secret_settings)
+
     # postgresql+psycopg://USER:PASSWORD@localhost:5432/voice_assistant
     database_url: str
 

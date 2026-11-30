@@ -107,6 +107,8 @@ export default function CarePanel({
           timeZone={timeZone}
           disabled={disabled}
           onPropose={conversation.proposeAppointment}
+          proposalError={conversation.error}
+          pendingAction={conversation.proposal}
           onCancel={conversation.proposeCancellation}
           onReschedule={conversation.proposeReschedule}
           revision={conversation.careRevision}

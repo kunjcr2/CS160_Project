@@ -1,5 +1,6 @@
 """Authenticated conversational access to the same services as manual controls."""
 import json
+import logging
 import uuid
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
@@ -14,6 +15,8 @@ from app.config import settings
 from app.controllers.dependencies import CurrentUser, Db, Healthcare, Messaging, Pharmacy
 from app.controllers import appointments, medications, actions, messages, refills, notifications
 from app.views.schemas.actions import ProposeActionIn
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/ai", tags=["conversation"])
 
@@ -110,5 +113,18 @@ To record an explicitly reported dose or acknowledge a reminder, first read dose
                     result = {"error": error.detail}
                 inputs.append({"type": "function_call_output", "call_id": call.call_id, "output": json.dumps(result)})
     except OpenAIError as error:
-        raise HTTPException(503, "The AI service is unavailable. Please retry or use My care.") from error
+        status = getattr(error, "status_code", None)
+        # Do not log exception bodies: authentication errors can contain key fragments.
+        logger.error("Chat provider failure: type=%s status=%s code=%s request_id=%s",
+                     type(error).__name__, status, getattr(error, "code", None),
+                     getattr(error, "request_id", None))
+        if status == 401:
+            detail = "The running server's AI key was rejected. Restart the backend with scripts/start_windows_demo.ps1 to load the key from .env."
+        elif status == 429:
+            detail = "The AI provider reports a rate or quota limit. Check the API project's billing and limits, then retry."
+        elif status in (400, 403, 404):
+            detail = "The AI provider rejected the model request. Check the backend log for the provider status and error code."
+        else:
+            detail = "The AI service could not be reached or timed out. Please retry shortly."
+        raise HTTPException(503, detail) from error
     return {"reply": "Please narrow your request to one care task so I can help."}

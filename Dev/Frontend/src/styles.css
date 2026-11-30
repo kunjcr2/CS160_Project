@@ -903,3 +903,22 @@ body { background: #f5f8f4; }
   .welcome-band { margin: 20px 20px 0; padding: 0 0 20px; }
 }
 @media (max-width: 440px) { .care-panel > .button-row { grid-template-columns: 1fr; } }
+
+/* Chat Markdown uses the same readable text size as plain messages. */
+.markdown-reply { font-size: var(--reading-size); line-height: 1.55; }
+.message .markdown-reply p { white-space: normal; margin: 0 0 .75em; }
+.markdown-reply > :first-child { margin-top: 0; }
+.markdown-reply > :last-child { margin-bottom: 0; }
+.markdown-reply ul, .markdown-reply ol { padding-left: 1.5em; margin: .6em 0; }
+.markdown-reply li { margin: .35em 0; }
+.markdown-reply li > p { margin-bottom: .35em; }
+.markdown-reply h1, .markdown-reply h2, .markdown-reply h3,
+.markdown-reply h4, .markdown-reply h5, .markdown-reply h6 { font-size: 1.1em; line-height: 1.4; margin: .9em 0 .4em; }
+.markdown-reply a { color: #16583f; text-decoration: underline; }
+.markdown-reply blockquote { margin: .75em 0; padding-left: 1em; border-left: 3px solid #648574; }
+.markdown-reply code { font-size: .9em; background: #e3ebe6; border-radius: 4px; padding: .1em .25em; }
+.markdown-reply pre { max-width: 100%; overflow-x: auto; padding: .75em; background: #e3ebe6; border-radius: 8px; }
+.markdown-reply pre code { padding: 0; }
+.markdown-table { max-width: 100%; overflow-x: auto; }
+.markdown-reply table { border-collapse: collapse; margin: .75em 0; }
+.markdown-reply th, .markdown-reply td { border: 1px solid #b8cbbf; padding: .4em .6em; text-align: left; }
